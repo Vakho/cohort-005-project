@@ -917,9 +917,9 @@ export default function CourseDetail({ loaderData }: Route.ComponentProps) {
                   </Link>
                   <RateCourse userRating={userRating} />
                   {cancellation && (
-                    <CancelPurchase
+                    <RequestRefund
                       slug={course.slug}
-                      amount={cancellation.amount}
+                      refundAmount={cancellation.amount}
                     />
                   )}
                 </>
@@ -993,7 +993,13 @@ function RateCourse({ userRating }: { userRating: number | null }) {
   );
 }
 
-function CancelPurchase({ slug, amount }: { slug: string; amount: number }) {
+function RequestRefund({
+  slug,
+  refundAmount,
+}: {
+  slug: string;
+  refundAmount: number;
+}) {
   const fetcher = useFetcher<{ errors?: Record<string, string> }>();
   const [isFormOpen, setIsFormOpen] = useState(false);
   const isSubmitting = fetcher.state !== "idle";
@@ -1014,7 +1020,7 @@ function CancelPurchase({ slug, amount }: { slug: string; amount: number }) {
           className="w-full text-muted-foreground"
           onClick={() => setIsFormOpen(true)}
         >
-          Cancel my purchase
+          Request a refund
         </Button>
       </div>
     );
@@ -1022,10 +1028,10 @@ function CancelPurchase({ slug, amount }: { slug: string; amount: number }) {
 
   return (
     <div className="border-t pt-4">
-      <p className="mb-2 text-sm font-medium">Cancel my purchase</p>
+      <p className="mb-2 text-sm font-medium">Request a refund</p>
       <p className="mb-3 text-xs text-muted-foreground">
-        We will send {formatPrice(amount)} back to the card you paid with, once
-        someone has read your note.
+        If an admin approves your request, we will send{" "}
+        {formatPrice(refundAmount)} back to the card you paid with.
       </p>
       <fetcher.Form
         method="post"
@@ -1040,7 +1046,7 @@ function CancelPurchase({ slug, amount }: { slug: string; amount: number }) {
         />
         <div className="flex gap-2">
           <Button type="submit" size="sm" disabled={isSubmitting}>
-            {isSubmitting ? "Sending..." : "Cancel my purchase"}
+            {isSubmitting ? "Sending..." : "Request a refund"}
           </Button>
           <Button
             type="button"
@@ -1048,7 +1054,7 @@ function CancelPurchase({ slug, amount }: { slug: string; amount: number }) {
             size="sm"
             onClick={() => setIsFormOpen(false)}
           >
-            Keep it
+            Never mind
           </Button>
         </div>
       </fetcher.Form>
