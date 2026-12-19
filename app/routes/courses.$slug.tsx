@@ -1031,8 +1031,7 @@ function RequestRefund({
       <p className="mb-2 text-sm font-medium">Request a refund</p>
       <p className="mb-3 text-xs text-muted-foreground">
         If an admin approves your request, we will send{" "}
-        {formatPrice(refundAmount)} back to the card you paid with and your
-        access to this course will end.
+        {formatPrice(refundAmount)} back to the card you paid with.
       </p>
       <fetcher.Form
         method="post"
