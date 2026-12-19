@@ -83,4 +83,57 @@ describe("decideRefundEligibility", () => {
     );
     expect(result).toMatchObject({ eligible: false, status: 403 });
   });
+
+  it("accepts just under two hours watched", () => {
+    const result = decideRefundEligibility(
+      { ...eligibleFacts, watchedSeconds: 2 * 60 * 60 - 1 },
+      dayAfterPurchase
+    );
+    expect(result.eligible).toBe(true);
+  });
+
+  it("accepts on the day of purchase itself", () => {
+    const result = decideRefundEligibility(
+      eligibleFacts,
+      new Date(2026, 0, 1, 23, 30)
+    );
+    expect(result.eligible).toBe(true);
+  });
+
+  it("refuses a date before the day of purchase", () => {
+    const result = decideRefundEligibility(
+      eligibleFacts,
+      new Date(2025, 11, 31, 12, 0)
+    );
+    expect(result).toMatchObject({ eligible: false, status: 403 });
+  });
+
+  it("skips the completion limit for a course with no lessons", () => {
+    const result = decideRefundEligibility(
+      { ...eligibleFacts, lessonCount: 0, completedLessonCount: 0 },
+      dayAfterPurchase
+    );
+    expect(result.eligible).toBe(true);
+  });
+
+  it("offers a team licence everything that was paid for its seats", () => {
+    const result = decideRefundEligibility(
+      { ...eligibleFacts, amountPaid: 10 * 4900 },
+      dayAfterPurchase
+    );
+    expect(result).toMatchObject({ eligible: true, refundAmount: 49000 });
+  });
+
+  it("reports an open request before any other reason", () => {
+    const result = decideRefundEligibility(
+      {
+        ...eligibleFacts,
+        hasOpenRefundRequest: true,
+        hasClaimedSeat: true,
+        watchedSeconds: 10 * 60 * 60,
+      },
+      new Date(2026, 1, 1)
+    );
+    expect(result).toMatchObject({ eligible: false, status: 409 });
+  });
 });
